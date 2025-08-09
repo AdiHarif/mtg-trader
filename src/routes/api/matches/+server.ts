@@ -17,17 +17,50 @@ async function fetchCardsFromList(url: string) {
 	return fetch(listApiUrl).then(response => response.json())
 }
 
-function makeMatches(wishlistCards: any[], stockCards: any[]) {
-	const matches = [];
+enum MatchKind {
+	Exact = 'exact',
+	VersionMismatch = 'version_mismatch',
+	FoilMismatch = 'foil_mismatch',
+	NoMatch = 'no_match'
+}
+
+type CardVersion = {
+	edition: string;
+	foil: boolean;
+}
+
+type Match = {
+	name: string;
+	wishlistVersion: CardVersion;
+	stockVersion: CardVersion;
+	kind: MatchKind;
+}
+
+function makeMatches(wishlistCards: any[], stockCards: any[]): Match[] {
+	const matches: Match[] = [];
 	for (const wishlistCard of wishlistCards) {
-		const match = stockCards.find(stockCard => stockCard.card.oracleCard.name === wishlistCard.card.oracleCard.name);
+		const match = stockCards.find(stockCard => stockCard.card.oracleCard.id === wishlistCard.card.oracleCard.id);
 		if (match) {
 			matches.push({
 				name: wishlistCard.card.oracleCard.name,
-				wishlist: wishlistCard,
-				stock: match
+				wishlistVersion: {edition: wishlistCard.card.edition.editioncode, foil: wishlistCard.modifier === 'foil'},
+				stockVersion: {edition: match.card.edition.editioncode, foil: match.modifier === 'foil'},
+				kind: getMatchKind(wishlistCard, match)
 			});
 		}
 	}
 	return matches;
+}
+
+function getMatchKind(wishlistCard: any, stockCard: any): MatchKind {
+	if (wishlistCard.card.oracleCard.id !== stockCard.card.oracleCard.id) {
+		return MatchKind.NoMatch;
+	}
+	if (wishlistCard.card.edition.editioncode !== stockCard.card.edition.editioncode) {
+		return MatchKind.VersionMismatch;
+	}
+	if (wishlistCard.modifier !== stockCard.modifier) {
+		return MatchKind.FoilMismatch;
+	}
+	return MatchKind.Exact;
 }

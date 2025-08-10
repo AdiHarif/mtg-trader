@@ -43,8 +43,8 @@ function makeMatches(wishlistCards: any[], stockCards: any[]): Match[] {
 		if (match) {
 			matches.push({
 				name: wishlistCard.card.oracleCard.name,
-				wishlistVersion: {edition: wishlistCard.card.edition.editioncode, foil: wishlistCard.modifier === 'foil'},
-				stockVersion: {edition: match.card.edition.editioncode, foil: match.modifier === 'foil'},
+				wishlistVersion: {edition: wishlistCard.card.edition.editioncode, foil: wishlistCard.modifier === 'Foil'},
+				stockVersion: {edition: match.card.edition.editioncode, foil: match.modifier === 'Foil'},
 				kind: getMatchKind(wishlistCard, match)
 			});
 		}
